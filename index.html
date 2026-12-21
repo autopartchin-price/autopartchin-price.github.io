@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جستجوی قطعات اتو پارت چین</title>
+<meta name="claude:search" content="جستجوگر قطعات یدکی یک فروشگاه لوازم یدکی خودروهای چری، ام وی ام، فونیکس و اکستریم. با تایپ اسم قطعه، کد فنی یا اسم ماشین، فهرست محصولات با قیمت، موجودی و لینک صفحهٔ محصول نشان داده می‌شود. شبیه یک کاتالوگ قطعات با یک جعبهٔ جستجوی بزرگ و فیلتر ماشین.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#070f26);--panel:light-dark(#fff,#0f1d3d);--ink:light-dark(#0e1530,#e8ecf6);--mut:light-dark(#5b6480,#9aa5c4);--line:light-dark(#dfe4ee,#22315a);--band:#0b1f4b;--acc:#e0115f;--ok:light-dark(#0b7a3b,#4fd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:22px 16px 26px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:800}
+.sub{color:#c9d3ee;font-size:14px;margin:0 0 16px}
+.box{display:flex;gap:8px;flex-wrap:wrap}
+#q{flex:1 1 260px;font:inherit;font-size:18px;padding:14px 16px;border-radius:12px;border:2px solid transparent;background:#fff;color:#0e1530;outline:none}
+#q:focus{border-color:var(--acc)}
+select,button{font:inherit;font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;cursor:pointer}
+header select{background:#132a5e;color:#fff;border-color:#2a4483}
+label.chk{display:flex;align-items:center;gap:6px;color:#fff;font-size:15px;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--acc)}
+main{padding:14px 16px 40px}
+.info{color:var(--mut);font-size:14px;margin:4px 0 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.n{font-weight:600;font-size:17px;line-height:1.45}
+.code{font-size:14px;color:var(--mut)}
+.code bdi{font-family:ui-monospace,Consolas,monospace;color:var(--ink);font-weight:600}
+.c{font-size:13px;color:var(--mut)}
+.pr{font-weight:800;font-size:17px;white-space:nowrap;text-align:left}
+.st{font-size:13px;text-align:left;white-space:nowrap}
+.in{color:var(--ok)}.out{color:var(--acc)}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{font-size:14px;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:transparent}
+.acts a{background:var(--band);color:#fff;border-color:var(--band)}
+mark{background:#ffe08a;color:#111;border-radius:3px;padding:0 1px}
+.empty{padding:30px 10px;text-align:center;color:var(--mut)}
+.more{margin:14px auto 0;display:block}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:560px){li{grid-template-columns:minmax(0,1fr)}.pr,.st{text-align:right}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>جستجوی قطعات اتو پارت چین</h1>
+<p class="sub">اسم قطعه، کد فنی یا اسم ماشین را بنویسید. قیمت و موجودی هر روز ساعت ۱۴ یک بار از سایت خوانده می‌شود؛ این برنامه خودش هیچ درخواستی به سایت نمی‌فرستد.</p>
+<div class="box">
+<input id="q" type="search" placeholder="مثلاً: لنت جلو تیگو 8 پرو یا 602002411AA" autocomplete="off" autofocus>
+<select id="car" aria-label="ماشین"><option value="">همهٔ ماشین‌ها</option></select>
+<label class="chk"><input id="instock" type="checkbox"> فقط موجود</label>
+</div>
+</div></header>
+<main><div class="wrap">
+<div class="info"><span id="count">در حال بارگذاری فهرست…</span><span id="upd"></span></div>
+<ul id="list"></ul>
+<button id="more" class="more" hidden>نمایش بیشتر</button>
+</div></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+let D=[],shown=60,last=[];
+const FA='۰۱۲۳۴۵۶۷۸۹',AR='٠١٢٣٤٥٦٧٨٩';
+const SYN=[[/tiggo|tigo|تيگو/g,'تیگو'],[/arrizo|arizo|اریزو|اريزو/g,'آریزو'],[/fownix|fonix|phoenix|fownex|فونکیس/g,'فونیکس'],[/exeed|اکسید/g,'اکستریم'],[/mvm/g,'ام وی ام'],[/پرو ?مکس|pro ?max/g,'پرومکس'],[/\bpro\b/g,'پرو'],[/hybrid|هایبرید/g,'هیبرید'],[/\bgt\b|جی ?تی/g,'جی تی']];
+function norm(s){s=String(s||'').toLowerCase().replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>AR.indexOf(d))
+ .replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[ئى]/g,'ی').replace(/ة/g,'ه').replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/[‌‏‎ً-ٟ]/g,' ');
+ for(const [r,t] of SYN) s=s.replace(r,norm2(t));
+ return s.replace(/([a-z؀-ۿ])(\d)/g,'$1 $2').replace(/(\d)([؀-ۿ])/g,'$1 $2').replace(/[^\w؀-ۿ]+/g,' ').replace(/\s+/g,' ').trim()}
+function norm2(t){return t.replace(/آ/g,'ا')}
+const compact=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fmt=n=>n?n.toLocaleString('fa-IR')+' تومان':'قیمت: تماس بگیرید';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function carsOf(c){return String(c||'').split('، ').filter(x=>x.startsWith('لوازم یدکی ')).map(x=>x.replace('لوازم یدکی ','').replace(/^(چری|ام وی ام) (?=\S)/,'').trim())}
+function prep(){for(const d of D){d.cars=carsOf(d.c);d.h=' '+norm(d.n+' '+d.c+' '+d.cars.join(' '))+' ';d.k=(compact(d.s)+' '+String(d.a||'').split(/\s+/).map(compact).join(' '))}
+ const cs=[...new Set(D.flatMap(d=>d.cars))].sort((a,b)=>a.localeCompare(b,'fa'));
+ $('car').insertAdjacentHTML('beforeend',cs.map(c=>`<option>${esc(c)}</option>`).join(''))}
+function search(){const raw=$('q').value.trim(),car=$('car').value,only=$('instock').checked;
+ const q=norm(raw),toks=q?q.split(' '):[],qc=compact(raw);
+ let r=D.filter(d=>(!car||d.cars.includes(car))&&(!only||d.q>0));
+ if(toks.length||qc.length>=4){r=r.map(d=>{let s=0;
+   if(qc.length>=4&&d.k.includes(qc)){s=d.k.split(' ').some(x=>x===qc)?100:80}
+   else{let ok=true;for(const t of toks){if(d.h.includes(' '+t+' '))s+=3;else if(d.h.includes(' '+t))s+=2;else if(d.h.includes(t))s+=1;else{ok=false;break}}if(!ok)s=0}
+   return [s,d]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||(b[1].q>0)-(a[1].q>0)).map(x=>x[1])}
+ else r=r.slice().sort((a,b)=>(b.q>0)-(a.q>0));
+ last=r;shown=60;draw(toks)}
+function draw(){const r=last.slice(0,shown);
+ $('count').textContent=last.length?`${last.length.toLocaleString('fa-IR')} محصول پیدا شد`:'';
+ $('list').innerHTML=r.length?r.map((d,i)=>`<li><div><div class="n">${esc(d.n)}</div><div class="code">کد فنی: <bdi dir="ltr">${esc(d.s||'—')}</bdi>${d.a?' — جایگزین: <bdi dir="ltr">'+esc(d.a)+'</bdi>':''}</div><div class="c">${esc(d.cars.join('، '))}</div></div>
+ <div><div class="pr">${fmt(d.p)}</div><div class="st ${d.q>0?'in':'out'}">${d.q>0?'موجود'+(d.q>1?' ('+d.q.toLocaleString('fa-IR')+' عدد)':''):'ناموجود'}</div></div>
+ <div class="acts"><a href="${esc(d.u)}" target="_blank" rel="noopener">صفحه در سایت</a><button data-i="${i}">کپی برای مشتری</button></div></li>`).join(''):'<li class="empty">چیزی پیدا نشد. کد فنی را بدون فاصله یا اسم کوتاه‌تری امتحان کنید.</li>';
+ $('more').hidden=last.length<=shown}
+$('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-i]');if(!b)return;const d=last[+b.dataset.i];
+ const t=`${d.n}\nکد فنی: ${d.s}\n${fmt(d.p)}\n${d.u}`;try{await navigator.clipboard.writeText(t);b.textContent='کپی شد ✓'}catch{b.textContent='کپی نشد'}setTimeout(()=>b.textContent='کپی برای مشتری',1500)});
+$('more').addEventListener('click',()=>{shown+=60;draw()});
+let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(search,120)});
+$('car').addEventListener('change',search);$('instock').addEventListener('change',search);
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('meta.json').then(r=>r.json()).catch(()=>({}))]).then(([d,m])=>{D=d;prep();if(m.at){const t=new Date(m.at.replace(' ','T'));$('upd').textContent='فهرست به‌روز تا: '+(isNaN(t)?m.at:t.toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'}))}search()})
+ .catch(()=>{$('count').textContent='فهرست محصولات بارگذاری نشد.'});
+}
+</script>
+</body>
+</html>
