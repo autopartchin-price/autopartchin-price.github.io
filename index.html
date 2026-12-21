@@ -39,7 +39,7 @@ li{background:var(--panel);border:1px solid var(--line);border-radius:14px;paddi
 .acts a{background:var(--band);color:#fff;border-color:var(--band)}
 mark{background:#ffe08a;color:#111;border-radius:3px;padding:0 1px}
 .empty{padding:30px 10px;text-align:center;color:var(--mut)}
-.more{margin:14px auto 0;display:block}
+.more{margin:14px auto 0;display:block}.more[hidden]{display:none}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:560px){li{grid-template-columns:minmax(0,1fr)}.pr,.st{text-align:right}}
 </style>
@@ -47,9 +47,9 @@ mark{background:#ffe08a;color:#111;border-radius:3px;padding:0 1px}
 <body>
 <header><div class="wrap">
 <h1>جستجوی قطعات اتو پارت چین</h1>
-<p class="sub">اسم قطعه، کد فنی یا اسم ماشین را بنویسید. قیمت و موجودی هر روز ساعت ۱۴ یک بار از سایت خوانده می‌شود؛ این برنامه خودش هیچ درخواستی به سایت نمی‌فرستد.</p>
+<p class="sub">اسم قطعه، کد فنی یا اسم ماشین را بنویسید. قیمت و موجودی هر روز ساعت ۱۴ یک بار از سایت خوانده می‌شود.</p>
 <div class="box">
-<input id="q" type="search" placeholder="مثلاً: لنت جلو تیگو 8 پرو یا 602002411AA" autocomplete="off" autofocus>
+<input id="q" type="search" placeholder="مثلاً: سنسور اکسیژن تیگو 8 پرو یا 602002411AA" autocomplete="off" autofocus>
 <select id="car" aria-label="ماشین"><option value="">همهٔ ماشین‌ها</option></select>
 <label class="chk"><input id="instock" type="checkbox"> فقط موجود</label>
 </div>
