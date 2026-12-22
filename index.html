@@ -67,25 +67,71 @@ const FA='۰۱۲۳۴۵۶۷۸۹',AR='٠١٢٣٤٥٦٧٨٩';
 const SYN=[[/tiggo|tigo|تيگو/g,'تیگو'],[/arrizo|arizo|اریزو|اريزو/g,'آریزو'],[/fownix|fonix|phoenix|fownex|فونکیس/g,'فونیکس'],[/exeed|اکسید/g,'اکستریم'],[/mvm/g,'ام وی ام'],[/پرو ?مکس|pro ?max/g,'پرومکس'],[/\bpro\b/g,'پرو'],[/hybrid|هایبرید/g,'هیبرید'],[/\bgt\b|جی ?تی/g,'جی تی']];
 function norm(s){s=String(s||'').toLowerCase().replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>AR.indexOf(d))
  .replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[ئى]/g,'ی').replace(/ة/g,'ه').replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/[‌‏‎ً-ٟ]/g,' ');
+ s=s.replace(/([a-z؀-ۿ])(\d)/g,'$1 $2').replace(/(\d)([a-z؀-ۿ])/g,'$1 $2').replace(/([a-z])([؀-ۿ])/g,'$1 $2').replace(/([؀-ۿ])([a-z])/g,'$1 $2');
  for(const [r,t] of SYN) s=s.replace(r,norm2(t));
- return s.replace(/([a-z؀-ۿ])(\d)/g,'$1 $2').replace(/(\d)([؀-ۿ])/g,'$1 $2').replace(/[^\w؀-ۿ]+/g,' ').replace(/\s+/g,' ').trim()}
+ return s.replace(/[^\w؀-ۿ]+/g,' ').replace(/\s+/g,' ').trim()}
 function norm2(t){return t.replace(/آ/g,'ا')}
-const compact=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const compact=s=>String(s||'').replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>AR.indexOf(d)).toUpperCase().replace(/[^A-Z0-9]/g,'');
 const fmt=n=>n?n.toLocaleString('fa-IR')+' تومان':'قیمت: تماس بگیرید';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function carsOf(c){return String(c||'').split('، ').filter(x=>x.startsWith('لوازم یدکی ')).map(x=>x.replace('لوازم یدکی ','').replace(/^(چری|ام وی ام) (?=\S)/,'').trim())}
-function prep(){for(const d of D){d.cars=carsOf(d.c);d.h=' '+norm(d.n+' '+d.c+' '+d.cars.join(' '))+' ';d.k=(compact(d.s)+' '+String(d.a||'').split(/\s+/).map(compact).join(' '))}
+function prep(){for(const d of D){d.cars=carsOf(d.c);d.h=' '+norm(d.n+' '+d.c+' '+d.cars.join(' '))+' ';d.k=(compact(d.s)+' '+String(d.a||'').split(/\s+/).map(compact).join(' '));
+  d.hn=' '+norm(d.n)+' ';d.hj=d.h.replace(/\s+/g,'');d.w=[...new Set(d.h.trim().split(' '))];for(const w of d.w)if(w.length>=2)VOC.add(w)}
  const cs=[...new Set(D.flatMap(d=>d.cars))].sort((a,b)=>a.localeCompare(b,'fa'));
  $('car').insertAdjacentHTML('beforeend',cs.map(c=>`<option>${esc(c)}</option>`).join(''))}
+// ---- strong search: English / Finglish / wrong keyboard / typos / joined words / codes ----
+const KB_EN='qwertyuiop[]asdfghjkl;\'zxcvbnm,\\',KB_FA='ضصثقفغعهخحجچشسیبلاتنمکگظطزرذدپوپ';
+const en2fa=s=>s.replace(/[a-z\[\];',\\]/g,c=>{const i=KB_EN.indexOf(c);return i<0?c:KB_FA[i]});
+const fa2en=s=>s.replace(/[؀-ۿ]/g,c=>{const i=KB_FA.indexOf(c);return i<0?c:KB_EN[i]});
+const WD={};
+[['sensor sensur sensoor sns','سنسور'],['oxygen oxigen oksizhen oxizhen oksijen lambda','اکسیژن'],['radiator radiyator radiator radyator','رادیاتور'],
+['headlight headlamp','چراغ جلو'],['taillight','چراغ عقب'],['light lamp cheragh cheraq cherag','چراغ'],['fog meh mehshekan','مه'],['shekan','شکن'],['bumper separ separ seper','سپر'],
+['mirror ayne aine ayneh','آینه'],['door dar darb','درب'],['hood kapot kaput bonnet','کاپوت'],['fender golgir','گلگیر'],['grille grill jolopanjare panjare','پنجره'],
+['filter filtr','فیلتر'],['oil roghan rogan','روغن'],['pump pomp pomp','پمپ'],['water ab','آب'],['fuel benzin gas petrol','بنزین'],['brake tormoz tormoz','ترمز'],
+['pad pads lent','لنت'],['disc disk','دیسک'],['caliper kaliper','کالیپر'],['shock komak','کمک'],['spring fanar','فنر'],['bearing bolbering bolbrink bulbring','بلبرینگ'],
+['wheel charkh','چرخ'],['tire tyre lastik','لاستیک'],['rim ring','رینگ'],['piston pistun peston','پیستون'],['gasket washer vasher vashr','واشر'],['belt tasme tasmeh','تسمه'],
+['chain zanjir','زنجیر'],['timing taim','تایم'],['coil koil koel','کوئل'],['plug sham','شمع'],['thermostat termostat','ترموستات'],['turbo torbo','توربو'],
+['airbag erbag ayrbag','ایربگ'],['seatbelt kamarband','کمربند'],['camera doorbin durbin','دوربین'],['radar','رادار'],['horn booq boogh bugh boogh boq','بوق'],
+['wiper barfpak','برف'],['tank makhzan','مخزن'],['engine motor motur','موتور'],['gearbox girbox girboks gearbx transmission','گیربکس'],['mount daste dasteh','دسته'],
+['cover kaver','کاور'],['qab ghab gab frame','قاب'],['left chap','چپ'],['right rast','راست'],['front jolo jelo','جلو'],['rear back aqab aghab agab','عقب'],
+['upper bala','بالا'],['lower paein payin paeen','پایین'],['switch kelid','کلید'],['remote rimot rimut','ریموت'],['key soich suich soeich','سوئیچ'],['lock ghofl qofl','قفل'],
+['handle dastgire dastgireh','دستگیره'],['glass window shishe shisheh','شیشه'],['flap felap','فلاپ'],['tray sini','سینی'],['hose shilang','شیلنگ'],['pipe lole loleh','لوله'],
+['valve supap sopap','سوپاپ'],['injector anjektor enjektor','انژکتور'],['alternator dinam','دینام'],['starter estart','استارت'],['battery batri','باتری'],
+['compressor kompresor','کمپرسور'],['fan','فن'],['heater bokhari','بخاری'],['cooler kooler ac','کولر'],['steering farman','فرمان'],['axle pulos polos polus pluse','پلوس'],
+['hub toopi tupi','توپی'],['arm bazoei bazoi bazuii','بازویی'],['module modul','ماژول'],['unit yunit','یونیت'],['electric barghi','برقی'],['emblem logo','آرم'],
+['trim zeh','زه'],['bracket paye payeh','پایه'],['clip klips','کلیپس'],['cap darpush','درپوش'],['gear dande','دنده'],['bearings yataghan yataqan','یاتاقان'],
+['chery cheri','چری'],['lukano lucano locano lokano','لوکانو'],['fidelity fideliti','فیدلیتی'],['elite elit','الیت'],['prime praim','پرایم'],['prestige prestij','پرستیژ'],
+['extreme ekstrim extrim','اکستریم'],['cross kros','کراس'],['hashtsilandr','']].forEach(([ks,v])=>{if(v)for(const k of ks.split(' '))WD[k]=v});
+const NUMW={'هشت':'8','هفت':'7','پنج':'5','شش':'6','نه':'9','سه':'3','دو':'2'};
+function qnorm(s){s=norm(s);return s.split(' ').map(t=>WD[t]?norm(WD[t]):(NUMW[t]&&/تیگو|اریزو|x/.test(s)?NUMW[t]:t)).join(' ').replace(/\s+/g,' ').trim()}
+function lev(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<mn)mn=c[j]}if(mn>m)return m+1;p=c}return p[b.length]}
+function tokScore(d,t){if(d.h.includes(' '+t+' '))return 3;if(d.h.includes(' '+t))return 2;if(t.length>=2&&d.h.includes(t))return 1.5;
+ if(t.length>=3&&d.hj.includes(t))return 1.2;
+ if(t.length>=4){const m=t.length>=7?2:1;for(const w of d.w)if(w.length>=3&&lev(t,w,m)<=m)return 1}return 0}
+function splitJoined(t){// "مهشکن" -> "مه شکن" when both halves are words
+ if(t.length<5||!/[؀-ۿ]/.test(t))return null;for(let i=2;i<=t.length-2;i++){const a=t.slice(0,i),b=t.slice(i);if(VOC.has(a)&&VOC.has(b))return[a,b]}return null}
+let VOC=new Set();
+function scoreQuery(rows,raw){const q=qnorm(raw);let toks=q?q.split(' '):[];
+ toks=toks.flatMap(t=>{const s=splitJoined(t);return s&&!VOC.has(t)?s:[t]});
+ const qc=compact(raw);const out=new Map();
+ for(const d of rows){let s=0;
+  if(qc.length>=4&&/\d/.test(qc)&&d.k.includes(qc)){s=d.k.split(' ').some(x=>x===qc)?100:(d.k.split(' ').some(x=>x.startsWith(qc))?90:70)}
+  else if(qc.length>=7&&/\d{5}/.test(qc)&&d.k.split(' ').some(x=>x&&lev(qc,x.slice(0,qc.length),1)<=1))s=40;
+  else if(toks.length){let got=0,sum=0;for(const t of toks){const v=tokScore(d,t);if(v>0){got++;sum+=v;if(d.hn.includes(' '+t))sum+=1}}if(toks[0]&&d.hn.startsWith(' '+toks[0]))sum+=2;if(toks.length>1&&d.hn.includes(' '+toks.join(' ')))sum+=3;
+   if(got===toks.length)s=10+sum;else if(toks.length>=3&&got>=toks.length-1)s=sum*0.5}
+  if(s>0)out.set(d,s)}
+ return out}
 function search(){const raw=$('q').value.trim(),car=$('car').value,only=$('instock').checked;
- const q=norm(raw),toks=q?q.split(' '):[],qc=compact(raw);
- let r=D.filter(d=>(!car||d.cars.includes(car))&&(!only||d.q>0));
- if(toks.length||qc.length>=4){r=r.map(d=>{let s=0;
-   if(qc.length>=4&&d.k.includes(qc)){s=d.k.split(' ').some(x=>x===qc)?100:80}
-   else{let ok=true;for(const t of toks){if(d.h.includes(' '+t+' '))s+=3;else if(d.h.includes(' '+t))s+=2;else if(d.h.includes(t))s+=1;else{ok=false;break}}if(!ok)s=0}
-   return [s,d]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||(b[1].q>0)-(a[1].q>0)).map(x=>x[1])}
- else r=r.slice().sort((a,b)=>(b.q>0)-(a.q>0));
- last=r;shown=60;draw(toks)}
+ let rows=D.filter(d=>(!car||d.cars.includes(car))&&(!only||d.q>0));
+ let r;
+ if(raw){const variants=[raw];
+  if(/[a-z\[\];,']/i.test(raw))variants.push(en2fa(raw.toLowerCase()));   // Persian typed on English keyboard
+  if(/[؀-ۿ]/.test(raw)&&!/\s/.test(raw))variants.push(fa2en(raw));          // code typed on Persian keyboard
+  const best=new Map();
+  variants.forEach((v,i)=>{for(const [d,s] of scoreQuery(rows,v)){const x=i?s*0.95:s;if(!best.has(d)||best.get(d)<x)best.set(d,x)}});
+  r=[...best].sort((a,b)=>b[1]-a[1]||(b[0].q>0)-(a[0].q>0)).map(x=>x[0])}
+ else r=rows.slice().sort((a,b)=>(b.q>0)-(a.q>0));
+ last=r;shown=60;draw()}
 function draw(){const r=last.slice(0,shown);
  $('count').textContent=last.length?`${last.length.toLocaleString('fa-IR')} محصول پیدا شد`:'';
  $('list').innerHTML=r.length?r.map((d,i)=>`<li><div><div class="n">${esc(d.n)}</div><div class="code">کد فنی: <bdi dir="ltr">${esc(d.s||'—')}</bdi>${d.a?' — جایگزین: <bdi dir="ltr">'+esc(d.a)+'</bdi>':''}</div><div class="c">${esc(d.cars.join('، '))}</div></div>
